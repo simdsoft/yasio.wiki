@@ -1,19 +1,22 @@
-1. 整数编码: 
+## 1. Encode number
 write_i8,write_i16,write_i24,write_i32,write_i64位有符号整数编码，函数名中的数字代表整数长度位数(bits), write_i8相当于向stream写入一个字节数据；同样的无符号整数write_u8,write_u16等。
 
-2. 浮点数编码:
 write_f: 单精度浮点数
 write_lf: 双精度浮点数
 
-3. write_string(v): 写入字符串, 写入实际字符串前会先写入字符串长度，使用32位整数
+## 2. Encode String
+write_string(v): 写入字符串, 写入实际字符串前会先写入字符串长度，使用32位整数
 
-4. write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为8，16，32, 参数可选，默认值是32， 也就是说write_v(v)等同于write_string(v)
+## 3. Encode Blob
+write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为8，16，32, 参数可选，默认值是32， 也就是说write_v(v)等同于write_string(v)
 
-5. write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写入数据长度，参数v和write_v一样
+## 4. Encode Fixed Blob
+write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写入数据长度，参数v和write_v一样
 
-6. push8，push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次
+## 5. push & pop
+push8，push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次
 
-## Example
+## 6. Example
 Lua:
 ```lua
 local obs = yasio.obstream.new(128)

@@ -16,6 +16,7 @@ write_lf: 双精度浮点数
 7. 示例:
 ```lua
 local obs = yasio.obstream.new(128)
+
 -- 内存布局|-8bits-|
 obs:write_i8(12) 
 

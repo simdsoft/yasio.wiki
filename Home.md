@@ -5,7 +5,7 @@
 		* [编码字符串](./obstream#Encode-String)
 		* [编码通用数据](./obstream#Encode-Blob)
 		* [编码固定数据](./obstream#Encode-Fixed-Blob)
-		* [封包操作](./obstream#push-pop)
+		* [封包操作](./obstream#Encapsulate-Packet)
 		* [示例](./obstream#example)
 	* [ibstream](./ibstream)
 		* [二进制读取](./ibstream#read)

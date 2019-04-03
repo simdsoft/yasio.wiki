@@ -25,3 +25,6 @@
 		* [分派网络事件](./io_service#dispatch_events)
 	* [io_event](./io_event)
 		* [kind](./io_event#kind)
+		* [status](./io_event#status)
+		* [transport](./io_event#transport)
+		* [take_packet](./io_event#take_packet)

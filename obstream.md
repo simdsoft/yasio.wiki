@@ -13,7 +13,8 @@ write_lf: 双精度浮点数
 
 6. push8，push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次
 
-7. 示例:
+## Example
+Lua:
 ```lua
 local obs = yasio.obstream.new(128)
 
@@ -31,4 +32,23 @@ obs:write_v("hello world")
 
 -- 将整包长度字节数写入push保留的4字节内存，完成封包，内存布局不变
 obs:pop32()
+```
+JavaScript:
+```javascript
+var obs = new yasio.obstream(128)
+
+// 内存布局|-8bits-|
+obs.write_i8(12) 
+
+// 内存布局|-8bits-|-32bits-|
+obs.push32() 
+
+// 内存布局|-8bits-|-32bits-|-16bits-|
+obs.write_i16(52013) 
+
+// 内存布局|-8bits-|-32bits-|-16bits-|-32bits(length of the string)-|-88bits(the string)-|
+obs.write_v("hello world")
+
+// 将整包长度字节数写入push保留的4字节内存，完成封包，内存布局不变
+obs.pop32()
 ```

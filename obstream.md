@@ -1,4 +1,4 @@
-## Encode-Number
+## Encode Number
 write_i8,write_i16,write_i24,write_i32,write_i64位有符号整数编码，函数名中的数字代表整数长度位数(bits), write_i8相当于向stream写入一个字节数据；同样的无符号整数write_u8,write_u16等。
 
 write_f: 单精度浮点数
@@ -13,7 +13,7 @@ write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，
 ## Encode Fixed Blob
 write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写入数据长度，参数v和write_v一样
 
-## push-pop
+## push pop
 push8，push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次
 
 ## Example

@@ -19,6 +19,10 @@
    lfl：数据大小字段长度bits(8,16,32bits), 可不传,默认值32
    raw: lua忽略此参数; javascript: false:返回字符串, true返回ArrayBuffer对象, 默认值false
 
+## read_bytes(n)
+从流中读取固定字节数据，流内部指针+n
+lua返回string类型, javascript返回ArrayBuffer类型
+
 ## Example
 Lua:
 ```lua

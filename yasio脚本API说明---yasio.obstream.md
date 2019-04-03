@@ -10,3 +10,7 @@ write_lf: 双精度浮点数
 4. write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为8，16，32, 参数可选，默认值是32， 也就是说write_v(v)等同于write_string(v)
 
 5. write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写入数据长度，参数v和write_v一样
+
+6. push8，push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次
+
+7. 示例:

@@ -7,4 +7,4 @@
 		* [二进制读取](./ibstream#read)
 	* [io_service](./io_service)
 	* [io_event](./io_event)
-		* [二进制写入] (./io_event#kind)
+		* [kind] (./io_event#kind)

@@ -1,7 +1,7 @@
 * [简介](./history)
 * [脚本API用法](#basic-usage)
 	* [obstream](./obstream)
-		* [二进制编码](./obstream#write)
+		* [二进制写入](./obstream#write)
 		* [示例](./obstream#example)
 	* [ibstream](./ibstream)
 		* [二进制读取](./ibstream#read)

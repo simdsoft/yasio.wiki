@@ -18,4 +18,4 @@
 时至2019.4.2日， yasio最新稳定版3.9.11
 该库支持lua,cocos-lua,cocos-jsb,cocos creator-jsb2.0, unity3d tolua
 
-即将发布的3.9.16将进一步增强脚本二进制编码能力
+即将发布的3.20.0将进一步增强脚本二进制编码能力

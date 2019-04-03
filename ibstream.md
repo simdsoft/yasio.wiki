@@ -19,3 +19,32 @@
    lfl：数据大小字段长度bits(8,16,32bits), 可不传,默认值32
    raw: lua忽略此参数; javascript: false:返回字符串, true返回ArrayBuffer对象, 默认值false
 
+## Example
+Lua:
+```lua
+local msg = {}
+local ibs = event:take_packet()
+
+-- 读取1字节整数
+msg.cmd = ibs:read_i8()
+
+-- 跳过4字节长度域
+ibs:read_i32()
+
+msg.seq = ibs:read_i16() 
+msg.content = ibs:read_v()
+```
+JavaScript:
+```javascript
+var msg = {};
+var ibs = event.take_packet();
+
+// 读取1字节整数
+msg.cmd = ibs.read_i8();
+
+// 跳过4字节长度域
+ibs.read_i32();
+
+msg.seq = ibs.read_i16();
+msg.content = ibs.read_v();
+```

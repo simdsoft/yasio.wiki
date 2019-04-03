@@ -1,7 +1,7 @@
 * [简介](./history)
 * [脚本API用法](#basic-usage)
 	* [obstream](./obstream)
-		* [编码数值类型](./obstream#Encode Number)
+		* [编码数值类型](./obstream#Encode-Number)
 		* [编码字符串](./obstream#Encode String)
 		* [编码通用数据](./obstream#Encode Blob)
 		* [编码固定数据](./obstream#Encode Fixed Blob)

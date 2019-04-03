@@ -19,5 +19,6 @@ local obs = yasio.obstream.new(128)
 obs:write_i8(12) -- 内存布局|-8bits-|
 obs:push32() -- 内存布局|-8bits-|-32bits-|
 obs:write_i16(52013) -- 内存布局|-8bits-|-32bits-|-16bits-|
+obs:write_v("hello world") -- -- 内存布局|-8bits-|-32bits-|-16bits-|-32bits(length of the string)-|-88bits(the string)-|
 obs:pop32() -- 将整包长度字节数7写入push保留的4字节内存，完成封包，内存布局不变
 ```

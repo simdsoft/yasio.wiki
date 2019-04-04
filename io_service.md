@@ -9,8 +9,8 @@ endpoint/endpoints: 信道地址ip/域名:端口， 格式:
 或
 ```lua
 {
-{host="ip138.com", port="80"},
-{host="baidu.com", port="80"}
+    {host="ip138.com", port="80"},
+    {host="baidu.com", port="80"}
 }
 ```
 callback: 网络事件回调函数, 示例:

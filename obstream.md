@@ -33,7 +33,7 @@ obs:write_i16(52013)
 -- 内存布局|-8bits-|-32bits-|-16bits-|-32bits(length of the string)-|-88bits(the string)-|
 obs:write_v("hello world")
 
--- 将整包长度字节数写入push保留的4字节内存，完成封包，内存布局不变
+-- 将整包长度字节数写入最近一次push保留的4字节内存，完成封包，内存布局不变
 obs:pop32()
 ```
 JavaScript:
@@ -52,6 +52,6 @@ obs.write_i16(52013);
 // 内存布局|-8bits-|-32bits-|-16bits-|-32bits(length of the string)-|-88bits(the string)-|
 obs.write_v("hello world");
 
-// 将整包长度字节数写入push保留的4字节内存，完成封包，内存布局不变
+// 将整包长度字节数写入最近一次push保留的4字节内存，完成封包，内存布局不变
 obs.pop32();
 ```

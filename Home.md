@@ -25,6 +25,6 @@
 		* [启动服务](./io_service#start_service)
 		* [停止服务](./io_service#stop_service)
 		* [设置选项](./io_service#set_option)
-		* [打开通讯管道](./io_service#open)
+		* [打开信道](./io_service#open)
 		* [发送数据](./io_service#write)
 		* [分派网络事件](./io_service#dispatch_events)

@@ -33,14 +33,39 @@ service:start_service({host="ip138.com", port="80"}, function(event)
         end
     end)
 ```
-注意: start_service只是启动服务器，配置支持信道个数，不会发起连接，只有调用open打开信道时才会发起连接
+注意: start_service只是启动服务，配置支持信道个数，不会发起连接，只有调用open打开信道时才会发起连接
 
 ## stop_service
 void stop_service()  
 功能：停止网络服务
 
 ## set_option
+set_option(opt,...)
 功能：设置选项
+参数说明(超时时间单位均为秒):  
+opt: 选项枚举，取值有:
+  + yasio.YOPT_CONNECT_TIMEOUT: 设置连接超时时间,默认10秒, 例如: ```service:set_option(yasio.YOPT_CONNECT_TIMEOUT, 30)```
+  + yasio.YOPT_RECONNECT_TIMEOUT: 设置重连超时时间, -1: 不自动重连 > 0: 当连接断开后指定超时时间后自动重连
+  + yasio.YOPT_DNS_CACHE_TIMEOUT: 设置域名解析缓存时间超时, 默认10分钟
+  + yasio.YOPT_TCP_KEEPALIVE: 设置tcp协议keepalive参数，例如```service:set_option(yasio.YOPT_TCP_KEEPALIVE, 60, 10, 3)```, 60是发送底层协议心跳的空闲等待时间，10是发送心跳间隔, 3是为未收到对方回应心跳尝试次数
+  + yasio.YOPT_LOG_FILE: 设置网络日志存储路径
+  + yasio.YOPT_IO_EVENT_CALLBACK: 设置网络事件回调
+  + yasio.YOPT_CHANNEL_LOCAL_PORT: 设置信道本地端口, 例如```service:set_option(yasio.YOPT_CHANNEL_LOCAL_PORT, 0, 20191)```, 0是信道索引, 20191是端口
+  + yasio.YOPT_CHANNEL_REMOTE_HOST: 设置信道远程域名/ip, 参数顺序为: 信道索引, 远程域名/ip
+  + yasio.YOPT_CHANNEL_REMOTE_PORT: 设置信道远程端口, 参数顺序为: 信道索引, 端口
+  + yasio.YOPT_CHANNEL_REMOTE_ENDPOINT: 设置信道远程域名/ip和端口, 参数顺序为: 信道索引, 远程域名/ip, 端口
+  + yasio.YOPT_LFBFD_PARAMS: 设置Length Field Based Frame Decode参数, 例如:
+```lua
+-- 对于有包长度字段的协议，对于tcp自定义二进制协议，强烈建议设计包长度字段，并设置此选项，业务无须关心粘包问题
+tcpclient:set_option(yasio.YOPT_LFBFD_PARAMS, 
+    65535, -- maxFrameLength, 最大包长度
+    0,  -- lenghtFieldOffset, 长度字段偏移，相对于包起始字节
+    4, -- lengthFieldLength, 长度字段大小，支持1字节，2字节，3字节，4字节
+    0 -- lengthAdjustment：如果长度字段字节大小包含包头，则为0， 否则，这里=包头大小
+)
+-- 对于没有包长度字段设计的协议，例如http， 设置包长度字段为-1， 那么底层服务受到多少字节就会传回给上层多少字节
+httpclient:set_option(yasio.YOPT_LFBFD_PARAMS, 65535, -1, 0, 0)
+```
 
 ## open
 void open(cindex,cmask)  

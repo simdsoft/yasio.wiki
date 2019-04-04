@@ -2,7 +2,7 @@
 ##  kind
 int kind()  
 功能：获取事件类型  
-返回值： 
+返回值:  
 yasio.YEK_PACKET: 数据包事件  
 yasio.YEK_CONNECT_RESPONSE: 连接响应事件  
 yasio.YEK_CONNECTION_LOST: 连接丢失事件  

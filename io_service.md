@@ -11,7 +11,7 @@
 void open(cindex,cmask)
 功能：打开信道  
 参数说明:  
-cindex: 信道索引，start_service传入的列表
+cindex: 信道索引，start_service传入的列表  
 cmask: 信道掩码  
   + yasio.YCM_TCP_CLIENT: 将信道打开为tcp客户端，将会发起远端服务器的tcp连接
   + yasio.YCM_TCP_SERVER: 将信道打开为tcp服务端, 启动本地tcp服务器

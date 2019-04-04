@@ -1,7 +1,27 @@
 ## start_service
+void start_service(endpoint/endpoints, callback)
 功能：启动网络服务
+参数说明:
+endpoint/endpoints: 信道地址ip/域名:端口， 格式:  
+```lua
+{host="ip138.com", port="80"}
+```
+或
+```lua
+{
+{host="ip138.com", port="80"},
+{host="baidu.com", port="80"}
+}
+```
+callback: 网络事件回调函数, 示例:
+```lua
+function(event)
+  local kind = event:kind()
+end
+```
 
 ## stop_service
+void stop_service()
 功能：停止网络服务
 
 ## set_option

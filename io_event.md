@@ -22,5 +22,5 @@ ibstream/ArrayBuffer take_packet(raw)
 参数：  
 raw: 可选参数，默认值false且, lua忽略此参数，始终返回ibstream 
     false: 返回ibstream  
-    true: js返回ArrayBuffer
+    true: js返回ArrayBuffer  
 说明: 注意此函数会从事件中取走数据包，也就是说同一个事件对象不可重复调用。

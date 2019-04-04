@@ -11,7 +11,7 @@
 		* [解码有符号整数](./ibstream#read_i[x])
 		* [解码无符号整数](./ibstream#read_u[x])
 		* [解码单精度浮点数](./ibstream#read_f)
-		* [解码双精度浮点数据](./ibstream#read_lf)
+		* [解码双精度浮点数](./ibstream#read_lf)
 		* [解码字符串](./ibstream#read_string)
 		* [解码通用数据](./ibstream#read_v)
 		* [解码固定数据](./ibstream#read_bytes)

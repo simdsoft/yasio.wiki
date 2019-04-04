@@ -19,6 +19,21 @@ function(event)
   local kind = event:kind()
 end
 ```
+完整调用示例:
+```lua
+local service = io_service.new()
+service:start_service({host="ip138.com", port="80"}, function(event)
+        local kind = event:kind()
+        if(kind == YEK_CONNECT_RESPONSE) then
+            if(event:status() == 0) then
+                print('[%d] connect succeed.', event:cindex())
+            else
+                print('[%d] connect failed!', event:cindex())
+            end
+        end
+    end)
+```
+注意: start_service只是启动服务器，配置支持信道个数，不会发起连接，只有调用open打开信道时才会发起连接
 
 ## stop_service
 void stop_service()  

@@ -20,7 +20,8 @@ transport_ptr transport()
 ## packet
 ibstream/ArrayBuffer packet(raw,take)
 参数：  
-raw: 可选参数，默认值false且, lua忽略此参数，始终返回ibstream 
+raw: 可选参数，默认值false且, lua忽略此参数，始终返回ibstream    
+
 false: 返回ibstream  
 true: js返回ArrayBuffer  
 take: 可选参数，是否从事件中移除数据包，默认值true  

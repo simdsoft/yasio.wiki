@@ -1,8 +1,17 @@
-# start_service
+## start_service
+功能：启动网络服务
 
-# open
+## set_option
+功能：设置选项
 
-# close
+## open
+功能：打开信道
 
-# write
+## close
+功能：关闭信道或会话
 
+## write
+功能：向指定会话发送数据
+
+## stop_service
+功能：停止网络服务

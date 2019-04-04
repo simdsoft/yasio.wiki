@@ -1,6 +1,6 @@
 ## start_service
-void start_service(endpoint/endpoints, callback)
-功能：启动网络服务
+void start_service(endpoint/endpoints, callback)  
+功能：启动网络服务  
 参数说明:
 endpoint/endpoints: 信道地址ip/域名:端口， 格式:  
 ```lua

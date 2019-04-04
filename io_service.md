@@ -21,7 +21,7 @@ end
 ```
 
 ## stop_service
-void stop_service()
+void stop_service()  
 功能：停止网络服务
 
 ## set_option

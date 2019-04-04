@@ -18,8 +18,8 @@ transport_ptr transport()
 说明: 用户使用时可以在YEK_CONNECT_RESPONSE事件，且事件状态码为0时调用此函数获取并保存句柄，以便调用io_service的write接口向远端发送数据
 
 ## packet
-ibstream/ArrayBuffer packet(raw,take)
+ibstream/ArrayBuffer packet(raw,copy)
 参数：  
 raw: 可选参数，默认值false且, lua忽略此参数，始终返回ibstream;true:js返回ArrayBuffer  
-take: 可选参数，是否从事件中移除数据包，默认值true  
+copy: 可选参数，是否复制数据包，默认值false  
 说明: 注意此函数默认会从事件中取走数据包，也就是说同一个事件对象不可重复调用。

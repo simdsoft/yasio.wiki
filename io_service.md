@@ -47,7 +47,7 @@ opt: 选项枚举，取值有:
   + yasio.YOPT_CONNECT_TIMEOUT: 设置连接超时时间,默认10秒, 例如: ```tcpclient:set_option(yasio.YOPT_CONNECT_TIMEOUT, 30)```
   + yasio.YOPT_RECONNECT_TIMEOUT: 设置重连超时时间, -1: 不自动重连 > 0: 当连接断开后指定超时时间后自动重连
   + yasio.YOPT_DNS_CACHE_TIMEOUT: 设置域名解析缓存时间超时, 默认10分钟
-  + yasio.YOPT_TCP_KEEPALIVE: 设置tcp协议keepalive参数，例如```tcpclient:set_option(yasio.YOPT_TCP_KEEPALIVE, 60, 10, 3)```, 60是发送底层协议心跳的空闲等待时间，10是发送心跳间隔, 3是为未收到对方回应心跳尝试次数
+  + yasio.YOPT_TCP_KEEPALIVE: 设置tcp协议keepalive参数，例如```tcpclient:set_option(yasio.YOPT_TCP_KEEPALIVE, 60, 10, 3)```, 60是发送底层协议心跳的空闲等待时间，10是发送心跳间隔, 3是未收到对方回应心跳重试次数
   + yasio.YOPT_LOG_FILE: 设置网络日志存储路径
   + yasio.YOPT_IO_EVENT_CALLBACK: 设置网络事件回调
   + yasio.YOPT_CHANNEL_LOCAL_PORT: 设置信道本地端口, 例如```tcpclient:set_option(yasio.YOPT_CHANNEL_LOCAL_PORT, 0, 20191)```, 0是信道索引, 20191是端口

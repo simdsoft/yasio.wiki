@@ -8,7 +8,7 @@
 功能：设置选项
 
 ## open
-void open(cindex,cmask)
+void open(cindex,cmask)  
 功能：打开信道  
 参数说明:  
 cindex: 信道索引，start_service传入的列表  
@@ -19,10 +19,19 @@ cmask: 信道掩码
   + yasio.YCM_UDP_SERVER: 将信道打开为udp服务端, windows平台不支持此掩码
 
 ## close
-功能：关闭信道或会话
+void close(cindex)  
+void close(transport)  
+功能：关闭信道或会话, 断开tcp连接或关闭udp映射
 
 ## write
-功能：向指定会话发送数据
+void write(transport, data)  
+功能：向指定会话发送数据  
+参数说明:  
+transport: 传输回话句柄  
+data: 要发送的数据, 对于Lua可以是obstream或者string类型； 对于js可以是string,ArrayBuffer,Uint8Array,Int8Array
 
 ## dispatch_events
-功能: 分派网络事件
+void dispatch_events(max_events)  
+功能: 分派网络事件  
+参数说明:  
+max_events: 每次调用从事件队列分派最大事件数

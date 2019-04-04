@@ -8,10 +8,19 @@ yasio.YEK_CONNECT_RESPONSE: 连接响应事件
 yasio.YEK_CONNECTION_LOST: 连接丢失事件  
   
 ## status
-int status()
+int status()  
 返回值: 0: 正常， 非0： 出错
 说明: 业务只需要处理0和非0的情况，无需关心具体状态码，非0时可选择做简单打印记录
 
 ## transport
-handle transport()
-功能: 获取事件当前的传输器句柄，用户使用时可以在YEK_CONNECT_RESPONSE事件，且事件状态码为0时调用此函数获取并保存句柄，以便调用io_service的write接口向远端发送数据
+handle transport()  
+功能: 获取事件当前的传输器句柄  
+说明: 用户使用时可以在YEK_CONNECT_RESPONSE事件，且事件状态码为0时调用此函数获取并保存句柄，以便调用io_service的write接口向远端发送数据
+
+## take_packet
+ibstream/ArrayBuffer take_packet(raw)
+参数：  
+raw: 可选参数，默认值false且  
+    false: 返回ibstream  
+    true: 返回原始字节流，lua返回string, js返回ArrayBuffer  
+说明: 注意此函数会从事件中取走数据包，也就是说同一个事件对象不可重复调用。

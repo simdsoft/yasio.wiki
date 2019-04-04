@@ -6,7 +6,7 @@ void start_service(endpoint/endpoints, callback)
 ```lua
 {host="ip138.com", port="80"}
 ```
-或
+或多个信道
 ```lua
 {
     {host="ip138.com", port="80"},

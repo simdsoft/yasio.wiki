@@ -63,7 +63,7 @@ tcpclient:set_option(yasio.YOPT_LFBFD_PARAMS,
     4, -- lengthFieldLength, 长度字段大小，支持1字节，2字节，3字节，4字节
     0 -- lengthAdjustment：如果长度字段字节大小包含包头，则为0， 否则，这里=包头大小
 )
--- 对于没有包长度字段设计的协议，例如http， 设置包长度字段为-1， 那么底层服务受到多少字节就会传回给上层多少字节
+-- 对于没有包长度字段设计的协议，例如http， 设置包长度字段为-1， 那么底层服务收到多少字节就会传回给上层多少字节
 httpclient:set_option(yasio.YOPT_LFBFD_PARAMS, 65535, -1, 0, 0)
 ```
 

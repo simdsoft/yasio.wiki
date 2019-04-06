@@ -21,6 +21,7 @@
 		* [status](./io_event#status)
 		* [packet](./io_event#packet)
 		* [transport](./io_event#transport)
+		* [timestamp](./io_event#timestamp)
 	* [io_service](./io_service)
 		* [start_service](./io_service#start_service)
 		* [stop_service](./io_service#stop_service)

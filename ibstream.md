@@ -25,6 +25,14 @@
 从流中读取固定字节数据，流内部指针+n  
 lua返回string类型, javascript返回ArrayBuffer类型  
 
+## seek
+函数原型: ```int seek(offset, whence)```  
+功能: 类似posix API: lseek  
+
+## length
+```int length()```  
+功能: 返回流字节数
+
 ## Example
 Lua:
 ```lua

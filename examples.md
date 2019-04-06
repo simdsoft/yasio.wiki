@@ -1,0 +1,37 @@
+## udp echo server
+```c++
+#include "yasio/yasio.h"
+
+using namespace yasio::inet;
+
+void yasio_echo_server(const char *ip, u_short port)
+{
+  io_service udp_server;
+  udp_server.set_option(YOPT_NO_NEW_THREAD, 1);
+
+  // !important, because we set YOPT_NO_NEW_THREAD, so need a timer to start server
+  deadline_timer starter(udp_server);
+  starter.expires_from_now(std::chrono::seconds(1));
+  starter.async_wait([&](bool) {
+    udp_server.set_option(YOPT_LFBFD_PARAMS, 65535, -1, 0, 0);
+    udp_server.open(0, YCM_UDP_SERVER);
+  });
+
+  io_hostent endpoints[] = {{ip, port}};
+  udp_server.start_service(endpoints, [&](event_ptr ev) {
+    switch (ev->kind())
+    {
+      case YEK_PACKET:
+        udp_server.write(ev->transport(), std::move(ev->packet()));
+        break;
+    }
+  });
+}
+
+int main(int argc, char **argv)
+{
+  if (argc >= 2)
+    yasio_echo_server(argv[0], atoi(argv[1]));
+  return 0;
+}
+```

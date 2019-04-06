@@ -28,6 +28,7 @@ lua返回string类型, javascript返回ArrayBuffer类型
 ## seek
 ```int seek(offset, whence)```  
 功能: 类似posix API: lseek  
+参数whence取值: yasio.SEEK_CUR, yasio.SEEK_SET, yasio.SEEK_END
 
 ## length
 ```int length()```  

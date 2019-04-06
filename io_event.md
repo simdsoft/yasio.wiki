@@ -23,3 +23,7 @@ copy: 可选参数，是否复制数据包，默认值false
 transport_ptr transport()  
 功能: 获取事件当前的传输会话句柄  
 说明: 用户使用时可以在YEK_CONNECT_RESPONSE事件，且事件状态码为0时调用此函数获取并保存句柄，以便调用io_service的write接口向远端发送数据
+
+## timestamp
+number timestamp()  
+功能: 返回事件产生的微妙级时间戳  

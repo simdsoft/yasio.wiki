@@ -6,7 +6,7 @@
 
 后来笔者进入游戏开发行业，为了能在移动端android,ios,wp使用，笔者将xxsocket进一步优化，使其能在这三个平台编译运行，并分享至cocoachina社区
 
-2015年笔者创业，作为cocos游戏客户端负责人， 笔者使用xxsocket编写了客户端tcp独立线程处理收发单利类async_tcp_client, 笔者熟悉了非阻塞模式socket的基本用法， 但当时对非阻塞模式理解依然有限，由于单线程循环处理socket读写事件，读事件自然由select触发，但如何快速处理业务发送请求成了需要解决的问题，于是最早设设计是不用select， 每次循环是sleep(10)毫秒, 然后先调用非阻塞recv，再检查发送队列是否有数据需要发送。后来在xcode上进行性能测试，发现这种傻傻sleep的方式不仅不能及时处理发送请求，还比较占CPU，占大约0.5%~5%(具体记不清了)左右的cpu，当时测试也反馈游戏玩一会儿就手机就发烫。为解决这个问题，笔者测试了boost.asio，发现作为server时，启动io service几乎不占cpu，于是乎笔者再度使用Source Insight拜读boost.asio代码，查看如何快速响应发送, 最后找到了方法，不得不佩服boost.asio作者的巧妙思路, 借鉴过来加以修改后async_tcp_client在xcode上仅仅占0%~0.01%的cpu。 至此xxsocket 2.0在github上发布。
+2015年笔者创业，作为cocos游戏客户端负责人， 笔者使用xxsocket编写了客户端tcp独立线程处理收发单利类async_tcp_client, 笔者熟悉了非阻塞模式socket的基本用法， 但当时对非阻塞模式理解依然有限，由于单线程循环处理socket读写事件，读事件自然由select触发，但如何快速处理业务发送请求成了需要解决的问题，于是最早设设计是不用select， 每次循环是sleep(10)毫秒, 然后先调用非阻塞recv，再检查发送队列是否有数据需要发送。后来在xcode上进行性能测试，发现这种傻傻sleep的方式不仅不能及时处理发送请求,至少延迟10ms，还比较占CPU，占大约0.5%~5%(具体记不清了)左右的cpu，当时测试也反馈游戏玩一会儿就手机就发烫。为解决这个问题，笔者测试了boost.asio，发现作为server时，启动io service几乎不占cpu，于是乎笔者再度使用Source Insight拜读boost.asio代码，查看如何快速响应发送, 最后找到了方法，不得不佩服boost.asio作者的巧妙思路, 借鉴过来加以修改后async_tcp_client在xcode上仅仅占0%~0.01%的cpu，且发包延迟地址1ms一下，5us左右， 至此xxsocket 2.0在github上发布。
 
 2017年，笔者在一家棋牌公司，研究了他们的网络线程，bala， 既然也是固定sleep(10)毫秒, 笔者分享了自己的async_tcp_client, 但他们用没用就不得而知了，因为笔者很快离开了那家棋牌公司
 

@@ -16,6 +16,9 @@ write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写�
 ## Encapsulate Packet
 push8,push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次
 
+## length
+```int length()```, 返回流数据总字节数
+
 ## Example
 Lua:
 ```lua

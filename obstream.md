@@ -14,7 +14,7 @@ write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，
 write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写入数据长度，参数v和write_v一样
 
 ## Encapsulate Packet
-push8,push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次
+push8,push16,push32/pop8,pop16,pop32: 主要作用是将整包长度写入特定偏移位置，一次封包只需调用一次  
 ```void pop([n])```: n可选参数, 如果不传则将当前流数据总字节数写入最近一次push的位置，如果传了则将n值写入最近一次push的位置
 
 ## length

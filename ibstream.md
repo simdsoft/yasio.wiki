@@ -38,7 +38,7 @@ lua返回string类型, javascript返回ArrayBuffer类型
 Lua:
 ```lua
 local msg = {}
-local ibs = event:take_packet()
+local ibs = event:packet()
 
 -- 读取1字节整数
 msg.cmd = ibs:read_i8()

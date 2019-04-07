@@ -44,7 +44,7 @@ local ibs = event:take_packet()
 msg.cmd = ibs:read_i8()
 
 -- 跳过4字节长度域
-ibs:read_i32()
+ibs:seek(4, yasio.SEEK_CUR)
 
 msg.seq = ibs:read_i16() 
 msg.content = ibs:read_v()
@@ -52,13 +52,13 @@ msg.content = ibs:read_v()
 JavaScript:
 ```javascript
 var msg = {};
-var ibs = event.take_packet();
+var ibs = event.packet();
 
 // 读取1字节整数
 msg.cmd = ibs.read_i8();
 
 // 跳过4字节长度域
-ibs.read_i32();
+ibs.seek(4, yasio.SEEK_CUR);
 
 msg.seq = ibs.read_i16();
 msg.content = ibs.read_v();

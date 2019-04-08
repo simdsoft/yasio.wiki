@@ -15,7 +15,7 @@
 
 2019年2月11日，笔者增强了对lua脚本的支持，并发布3.9.6版本，为表达该库轻量级易于使用的特效库名更名为yasio
 
-时至2019.4.2日， yasio最新稳定版3.9.11
+时至2019.4.2日， yasio-3.9.11
 该库支持lua,cocos-lua,cocos-jsb,cocos creator-jsb2.0, unity3d tolua
 
 最新稳定版本为3.20.1, 修复了ibstream,obstream在ARM平台可能存在的SIGBUS问题，为脚本提供了高精度计时器API: yasio.highp_clock()和yasio.highp_time()

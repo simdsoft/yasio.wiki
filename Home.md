@@ -38,3 +38,4 @@
 		* [dispatch_events](./io_service#dispatch_events)
 	* [examples](./examples)
 		* [udp echo server](./examples#udp-echo-server)
+		* [http client (since v3.20.2)](./examples#http-client)

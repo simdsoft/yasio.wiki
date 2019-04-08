@@ -89,7 +89,7 @@ function yasio_ext:sendHttpGetRequest(host, path, callback)
     -- find a idle channel to send request
     local idleChannelIndex = -1
     for _,v in ipairs(self.channelIndexs) do
-        if(not self.service:is_open(v)) then
+        if(self.service:get_state(v) == yasio.YCS_CLOSED) then
             idleChannelIndex = v
             break
         end

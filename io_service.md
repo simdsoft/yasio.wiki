@@ -82,15 +82,7 @@ cmask: 信道掩码
 void close(cindex)  
 void close(transport)  
 功能：关闭信道或会话, 断开tcp连接或关闭udp映射
-
-## get_state
-int get_state(cindex)  
-功能: 获取信道状态  
-参数: cindex: 信道索引  
-返回值:
- + yasio.YCS_CLOSED: 关闭状态  
- + yasio.YCS_OPENING: 打开中，连接中
- + yasio.YCS_OPENED: 已打开，已连接 
+ 
 ## write
 void write(transport, data)  
 功能：向指定会话发送数据  

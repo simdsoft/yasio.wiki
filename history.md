@@ -2,7 +2,7 @@
 
 后来笔者曾将xxsocket上传到sourceforge, 再辗转迁移至github, 但许久不曾维护
 
-由于xxsocket很简单，也就是一个类而已，因此也就没啥维护的必要，与此同时，笔者也多次百度过boost.asio框架，对异步socket io有一定了解，但不深入。
+由于xxsocket很简单，也就是一个类而已，因此也就没啥维护的必要，与此同时，笔者也多次拜读过boost.asio框架，对异步socket io有一定了解，但不深入。
 
 后来笔者进入游戏开发行业，为了能在移动端android,ios,wp使用，笔者将xxsocket进一步优化，使其能在这三个平台编译运行，并分享至cocoachina社区
 

@@ -194,7 +194,7 @@ _M:ctor(20)
 return _M
 ```
 
-## yasio-ni Dllimport list
+## yasio ni dllimport list
 ```c#
 const string LIBNAME = "yasio-ni";
 

@@ -198,7 +198,7 @@ return _M
 ```c#
 const string LIBNAME = "yasio-ni";
 
-public delegate void YNIEventDelegate(uint emask, int cidx, IntPtr fd, IntPtr bytes, int len);
+public delegate void YNIEventDelegate(uint emask, int cidx, IntPtr vfd, IntPtr bytes, int len);
 /// <summary>
 /// Start a low level socket io service
 /// </summary>
@@ -220,7 +220,7 @@ public static extern void yasio_close(int cindex);
 public static extern void yasio_close_vfd(IntPtr vfd);
 
 [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
-public static extern void yasio_write(IntPtr fd, byte[] bytes, int len);
+public static extern void yasio_write(IntPtr vfd, byte[] bytes, int len);
 
 [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
 public static extern void yasio_dispatch_events(int maxEvents);

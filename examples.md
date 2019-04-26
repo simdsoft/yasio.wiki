@@ -193,3 +193,40 @@ _M:ctor(20)
 
 return _M
 ```
+
+## yasio-ni Dllimport list
+```c#
+const string LIBNAME = "yasio-ni";
+
+        public delegate void EventDelegate(uint emask, int cidx, IntPtr fd, IntPtr bytes, int len);
+        /// <summary>
+        /// Start a low level socket io service
+        /// </summary>
+        /// <param name="strParam">
+        /// format: "ip:port;ip:port;ip:port"
+        /// </param>
+        /// <param name="d"></param>
+        /// <returns></returns>
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int yasio_start(string strParam, EventDelegate d);
+
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void yasio_open(int cindex, int cmask);
+
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void yasio_close(int cindex);
+
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void yasio_close_vfd(IntPtr vfd);
+
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void yasio_write(IntPtr fd, byte[] bytes, int len);
+
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void yasio_dispatch_events(int maxEvents);
+
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void yasio_set_option(int opt, string strParam);
+        [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void yasio_stop();
+```

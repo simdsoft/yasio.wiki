@@ -9,6 +9,9 @@ write_lf: 双精度浮点数
 ## Encode String
 write_string(v): 写入字符串, 写入实际字符串前会先写入字符串长度，使用32位整数
 
+## Encode String with variant Length field
+write_s(v)
+
 ## Encode Blob
 write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为8，16，32, 参数可选，默认值是32， 也就是说write_v(v)等同于write_string(v)
 

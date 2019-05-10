@@ -39,3 +39,6 @@
 		* [http client(lua)](./examples#http-client)
 		* [yasio-ni dllimport list](./examples#yasio-ni-dllimport-list)
 	* [references](http://www.man7.org/linux/man-pages/man2/select.2.html)
+		* [select](http://www.man7.org/linux/man-pages/man2/select.2.html)
+		* [poll](http://www.man7.org/linux/man-pages/man2/poll.2.html)
+		* [epoll](http://www.man7.org/linux/man-pages/man7/epoll.7.html)

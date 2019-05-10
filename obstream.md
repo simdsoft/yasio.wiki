@@ -7,7 +7,8 @@ write_f: 单精度浮点数
 write_lf: 双精度浮点数
 
 ## Encode Blob
-write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为-1，8，16，32, 参数可选，默认值是-1表示使用7bits Encoded Int变长长度域， API write_string已移除，如果需要与旧代码兼容，请使用write_v(v, 32)代替。
+write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为-1，8，16，32, 参数可选，默认值是-1表示使用7bits Encoded Int变长长度域。  
+注意: API write_string已移除，如果需要与旧代码兼容，请使用write_v(v, 32)代替。
 
 ## Encode Fixed Blob
 write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写入数据长度，参数v和write_v一样
@@ -33,7 +34,7 @@ obs:push32()
 -- 内存布局|-8bits-|-32bits-|-16bits-|
 obs:write_i16(52013) 
 
--- 内存布局|-8bits-|-32bits-|-16bits-|-32bits(length of the string)-|-88bits(the string)-|
+-- 内存布局|-8bits-|-32bits-|-16bits-|-8bits(length of the string)-|-88bits(the string)-|
 obs:write_v("hello world")
 
 -- 将整包长度字节数写入最近一次push保留的4字节内存，完成封包，内存布局不变
@@ -52,7 +53,7 @@ obs.push32();
 // 内存布局|-8bits-|-32bits-|-16bits-|
 obs.write_i16(52013);
 
-// 内存布局|-8bits-|-32bits-|-16bits-|-32bits(length of the string)-|-88bits(the string)-|
+// 内存布局|-8bits-|-32bits-|-16bits-|-8bits(length of the string)-|-88bits(the string)-|
 obs.write_v("hello world");
 
 // 将整包长度字节数写入最近一次push保留的4字节内存，完成封包，内存布局不变

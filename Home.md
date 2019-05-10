@@ -38,3 +38,4 @@
 		* [udp echo server(c++)](./examples#udp-echo-server)
 		* [http client(lua)](./examples#http-client)
 		* [yasio-ni dllimport list](./examples#yasio-ni-dllimport-list)
+	* [references](http://www.man7.org/linux/man-pages/man2/select.2.html)

@@ -12,15 +12,13 @@
 ## read_lf
 从流中读取双精度浮点数，流内部的数据偏移指针+8字节
 
-## read_string
-从流中读取字符串，流内部数据指针+(4+字符串长度)字节
-
 ## read_v
 ```string/ArrayBuffer read_v(lfl, raw)```  
 从流中读取通用数据:  
 参数说明:  
-   lfl：数据大小字段长度bits(8,16,32bits), 可不传,默认值32  
+   lfl：数据大小字段长度bits(8,16,32bits), 可不传,默认值-1  
    raw: lua忽略此参数, 返回string类型; javascript: false:返回字符串, true返回ArrayBuffer对象, 默认值false  
+注意: API read_string已移除， 若需要与旧代码兼容，请使用read_v(32)代替。  
 
 ## read_bytes
 ```string/ArrayBuffer read_bytes(n)```  

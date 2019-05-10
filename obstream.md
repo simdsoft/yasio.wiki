@@ -6,14 +6,8 @@ write_i8,write_i16,write_i24,write_i32,write_i64位有符号整数编码，函�
 write_f: 单精度浮点数
 write_lf: 双精度浮点数
 
-## Encode String
-write_string(v): 写入字符串, 写入实际字符串前会先写入字符串长度，使用32位整数
-
-## Encode String with variant Length field
-write_s(v)
-
 ## Encode Blob
-write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为8，16，32, 参数可选，默认值是32， 也就是说write_v(v)等同于write_string(v)
+write_v(v,lfl): 写入通用数据， 写入数据前会先写入数据长度，参数v可以是字符串，js中的ArrayBuffer,Uint8Array, Int8Array; 参数lfl指是数据长度字段使用多少位存储，有效值为-1，8，16，32, 参数可选，默认值是-1表示使用7bits Encoded Int变长长度域， API write_string已移除，如果需要与旧代码兼容，请使用write_v(v, 32)代替。
 
 ## Encode Fixed Blob
 write_bytes(v): 写入固定字节数据，写入实际字节数据前不会写入数据长度，参数v和write_v一样

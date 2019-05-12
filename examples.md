@@ -270,7 +270,7 @@ myasio->open(0, YCM_TCP_SERVER);
 
 // ********************* client ***********************
 // start process, always try to connect local odbk backend
-    io_hostent ep("127.0.0.1", 'odbk' % 65536); // 25195
+io_hostent ep("127.0.0.1", 'odbk' % 65536); // 25195
 // start process, always try to connect local odbk backend
 io_hostent ep("127.0.0.1", 'odbk' % 65536); // 25195
 myasio->start_service(&ep, [=](event_ptr e) {

@@ -232,7 +232,29 @@ public static extern void yasio_stop();
 ```
 
 ## Remote Debug based on TCP
-典型的基于TCP的服务端客户端远程调试示例，使用yasio的io_servcie实现，调试后端和调试前端无需自己开线程，直接使用服务线程处理调试协议
+典型的基于TCP的服务端客户端远程调试示例，使用yasio的io_servcie实现，调试后端和调试前端无需自己开线程，直接使用服务线程处理调试协议即可，默认yasio内部TCP拆包会以消息初始4字节作为长度域。协议头一般定义为如下方式即可：
+```C++
+// odbk_proto_header
+struct odbk_proto_header {
+  int total_size;
+  int version;
+  uint8_t reserved; // future: compressed/encrypted
+  uint8_t cmd; // 
+};
+// 例如调试后端将打印消息包封装
+std::vector<char> odbkp_create_msg(int type, const std::string &msg)
+{
+  yasio::obstream obs;
+  obs.push32();
+  obs.write_i(ODBKP_VERSION);
+  obs.write_i((uint8_t)proto_code::EV_MESSAGE);
+  obs.write_i<uint8_t>(0);
+  obs.write_va(msg);
+  obs.pop32();
+  return std::move(obs.buffer());
+}
+```
+
 ```C++
 // ****************** server ***************************
 io_hostent ep("0.0.0.0", 'odbk' % 65536); // 25195

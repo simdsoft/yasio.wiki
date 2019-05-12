@@ -230,3 +230,79 @@ public static extern void yasio_set_option(int opt, string strParam);
 [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
 public static extern void yasio_stop();
 ```
+
+## Remote Debug based on TCP
+典型的基于TCP的服务端客户端远程调试示例，使用yasio的io_servcie实现，调试后端和调试前端无需自己开线程，直接使用服务线程处理调试协议
+```C++
+// ****************** server ***************************
+io_hostent ep("0.0.0.0", 'odbk' % 65536); // 25195
+myasio->start_service(&ep, [=](event_ptr e) {
+auto k = e->kind();
+if (k == YEK_PACKET)
+{
+    ibstream ibs(std::move(e->packet()));
+    ibs.seek(sizeof(int), SEEK_CUR); // skip length field
+    uint32_t proto_version = ibs.read_i<uint32_t>();
+    // TODO: check version?
+    uint8_t cmd = ibs.read_i<uint8_t>(); // cmd
+    // call different handler with different cmd
+}
+else if (k == YEK_CONNECT_RESPONSE)
+{
+    if (e->status() == 0)
+    {
+    printf("Accept frontend succeed."); // debug session estiblished with socket.
+    // this->session = e->transport(); // 保存通讯session用于发送数据
+    }
+    else
+    {
+    printf("Accept frontend exception: %d", e->status());
+    }
+}
+else if (k == YEK_CONNECTION_LOST)
+{
+    printf("The connection with frontend is lost: %d, waiting new to income...", e->status());
+}
+});
+
+myasio->set_option(YOPT_DEFER_EVENT, 0); // 禁用事件队列，网络事件直接在服务线程分派
+myasio->open(0, YCM_TCP_SERVER);
+
+// ********************* client ***********************
+// start process, always try to connect local odbk backend
+    io_hostent ep("127.0.0.1", 'odbk' % 65536); // 25195
+// start process, always try to connect local odbk backend
+io_hostent ep("127.0.0.1", 'odbk' % 65536); // 25195
+myasio->start_service(&ep, [=](event_ptr e) {
+    auto k = e->kind();
+    if (k == YEK_PACKET)
+    {
+        ibstream ibs(std::move(e->packet()));
+        ibs.seek(sizeof(int), SEEK_CUR); // skip length field
+        uint32_t proto_version = ibs.read_i<uint32_t>();
+        // TODO: check version?
+        uint8_t cmd = ibs.read_i<uint8_t>(); // cmd
+        // call different handler with different cmd
+    }
+    else if (k == YEK_CONNECT_RESPONSE)
+    {
+        if (e->status() == 0)
+        {
+            printf("connect backend succeed."); // debug session estiblished with socket.
+            // 保存通讯session用于发送数据
+            // m_session = e->transport();
+        }
+        else
+        {
+            printf("Accept frontend exception: %d", e->status());
+        }
+    }
+    else if (k == YEK_CONNECTION_LOST)
+    {
+        printf("The connection with backend is lost: %d, waiting new to income...", e->status());
+    }
+    });
+
+myasio->set_option(YOPT_DEFER_EVENT, 0); // 禁用事件队列，网络事件直接在服务线程分派
+myasio->open(0, YCM_TCP_CLIENT);
+```

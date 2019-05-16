@@ -198,7 +198,8 @@ return _M
 ```c#
 const string LIBNAME = "yasio-ni";
 
-public delegate void YNIEventDelegate(uint emask, int cidx, IntPtr vfd, IntPtr bytes, int len);
+public delegate void YNIEventDelegate(uint emask, int cidx, IntPtr sid, IntPtr bytes, int len);
+public delegate void YNIPrintDelegate(string msg);
 /// <summary>
 /// Start a low level socket io service
 /// </summary>
@@ -217,10 +218,10 @@ public static extern void yasio_open(int cindex, int cmask);
 public static extern void yasio_close(int cindex);
 
 [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
-public static extern void yasio_close_vfd(IntPtr vfd);
+public static extern void yasio_close2(IntPtr sid);
 
 [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
-public static extern void yasio_write(IntPtr vfd, byte[] bytes, int len);
+public static extern void yasio_write(IntPtr fd, byte[] bytes, int len);
 
 [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
 public static extern void yasio_dispatch_events(int maxEvents);
@@ -229,6 +230,12 @@ public static extern void yasio_dispatch_events(int maxEvents);
 public static extern void yasio_set_option(int opt, string strParam);
 [DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
 public static extern void yasio_stop();
+
+[DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+public static extern long yasio_highp_time();
+
+[DllImport(LIBNAME, CallingConvention = CallingConvention.Cdecl)]
+public static extern long yasio_set_console_print_fn(YNIPrintDelegate callback);
 ```
 
 ## Remote Debug based on TCP

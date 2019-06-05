@@ -1,5 +1,5 @@
 * [简介](./history)
-* [脚本API-v3.21.3f1](#basic-usage)
+* [脚本API-v3.22.0](#basic-usage)
 	* [yasio](./yasio)
 		* [highp_clock](./yasio#highp_clock)
 		* [highp_time](./yasio#highp_time)

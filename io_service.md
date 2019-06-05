@@ -77,8 +77,8 @@ cmask: 信道掩码
   + yasio.YCM_TCP_SERVER: 将信道打开为tcp服务端, 启动本地tcp服务器
   + yasio.YCM_UDP_CLIENT: 将信道打开为udp客户端, 和和远端udp建立绑定, 以便进行udp通讯
   + yasio.YCM_UDP_SERVER: 将信道打开为udp服务端, windows平台不支持此掩码
-  + yasio.YCM_KCP_CLIENT: 将信道打开为kcp客户端, 和和远端kcp建立绑定, 以便进行基于udp的kcp通讯
-  + yasio.YCM_KCP_SERVER: 将信道打开为kcp服务端, windows平台不支持此掩码
+  + yasio.YCM_KCP_CLIENT: 将信道打开为kcp客户端, 和和远端kcp建立绑定, 以便进行基于udp的kcp通讯, 仅当C++编译宏YASIO_HAVE_KCP开启时才能用
+  + yasio.YCM_KCP_SERVER: 将信道打开为kcp服务端, 仅当C++编译宏YASIO_HAVE_KCP开启时才能用, windows平台不支持此掩码
 
 ## close
 void close(cindex)  

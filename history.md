@@ -21,3 +21,5 @@
 3.20.1, 修复了ibstream,obstream在ARM平台可能存在的SIGBUS问题，为脚本提供了高精度计时器API: yasio.highp_clock()和yasio.highp_time()
 
 2019.5.28 v3.23.3f1优化了脚本引擎绑定定时器实现，提供killAll删除所有脚本timer，当虚拟机重启是，调用此接口可以有效清理脚本自身无法清理的定时器
+
+2019.6.5 v3.22.0增加了kcp支持

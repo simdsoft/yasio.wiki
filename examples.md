@@ -333,3 +333,7 @@ myasio->start_service(&ep, [=](event_ptr e) {
 myasio->set_option(YOPT_DEFER_EVENT, 0); // 禁用事件队列，网络事件直接在服务线程分派
 myasio->open(0, YCM_TCP_CLIENT);
 ```
+
+## IPV6 ONLY reference
+http://blog.csdn.net/baidu_25743639/article/details/51351638  
+http://www.cnblogs.com/SUPER-F/p/IPV6.html

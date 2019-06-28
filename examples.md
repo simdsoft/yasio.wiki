@@ -265,7 +265,7 @@ std::vector<char> odbkp_create_msg(int type, const std::string &msg)
 ```C++
 // ****************** server ***************************
 io_hostent ep("0.0.0.0", 'odbk' % 65536); // 25195
-myasio->start_service(&ep, [=](event_ptr e) {
+yasio_shared_service->start_service(&ep, [=](event_ptr e) {
 auto k = e->kind();
 if (k == YEK_PACKET)
 {
@@ -294,13 +294,13 @@ else if (k == YEK_CONNECTION_LOST)
 }
 });
 
-myasio->set_option(YOPT_DEFER_EVENT, 0); // 禁用事件队列，网络事件直接在服务线程分派
-myasio->open(0, YCM_TCP_SERVER);
+yasio_shared_service->set_option(YOPT_DEFER_EVENT, 0); // 禁用事件队列，网络事件直接在服务线程分派
+yasio_shared_service->open(0, YCM_TCP_SERVER);
 
 // ********************* client ***********************
 // start process, always try to connect local odbk backend
 io_hostent ep("127.0.0.1", 'odbk' % 65536); // 25195
-myasio->start_service(&ep, [=](event_ptr e) {
+yasio_shared_service->start_service(&ep, [=](event_ptr e) {
     auto k = e->kind();
     if (k == YEK_PACKET)
     {
@@ -330,8 +330,8 @@ myasio->start_service(&ep, [=](event_ptr e) {
     }
     });
 
-myasio->set_option(YOPT_DEFER_EVENT, 0); // 禁用事件队列，网络事件直接在服务线程分派
-myasio->open(0, YCM_TCP_CLIENT);
+yasio_shared_service->set_option(YOPT_DEFER_EVENT, 0); // 禁用事件队列，网络事件直接在服务线程分派
+yasio_shared_service->open(0, YCM_TCP_CLIENT);
 ```
 
 ## IPV6 ONLY reference

@@ -34,6 +34,7 @@
 		* [close](./io_service#close)
 		* [write](./io_service#write)
 		* [dispatch_events](./io_service#dispatch_events)
+		* [Design Patterns](./io_service#Design Patterns)
 	* [examples](./examples)
 		* [udp echo server(c++)](./examples#udp-echo-server)
 		* [http client(lua)](./examples#http-client)

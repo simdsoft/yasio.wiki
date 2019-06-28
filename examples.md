@@ -257,7 +257,7 @@ std::vector<char> odbkp_create_msg(int type, const std::string &msg)
   obs.write_i((uint8_t)proto_code::EV_MESSAGE);
   obs.write_i<uint8_t>(0);
   obs.write_va(msg);
-  obs.pop32();
+  obs.pop32(obs.length());
   return std::move(obs.buffer());
 }
 ```

@@ -24,7 +24,7 @@ end
 local service = io_service.new()
 service:start_service({host="ip138.com", port="80"}, function(event)
         local kind = event:kind()
-        if(kind == YEK_CONNECT_RESPONSE) then
+        if(kind == yasio.YEK_CONNECT_RESPONSE) then
             if(event:status() == 0) then
                 print('[%d] connect succeed.', event:cindex())
             else

@@ -15,8 +15,7 @@ int status()
 ## packet
 ibstream/ArrayBuffer packet(raw,copy)  
 参数：  
-raw: 可选参数，默认值false且, lua忽略此参数，始终返回ibstream;  
-     true: js返回ArrayBuffer  
+raw: 可选参数，默认值false且, lua忽略此参数，始终返回ibstream;  true: js返回ArrayBuffer  
 copy: 可选参数，是否复制数据包，默认值false  
 说明: 注意此函数默认会从事件中取走数据包，也就是说同一个事件对象不可重复调用。
 

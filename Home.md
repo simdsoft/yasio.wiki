@@ -1,11 +1,11 @@
 See: https://github.com/halx99/yasio/tree/master/docs  
   
-early purpose of this lib:  
+The early purpose of this lib:  
   As we known, there is posix socket api at all platforms, but when we want to create connection with socket, we need write serval lines code to do it, but with this lib, only need 2 lines, such as:  
   yasio::inet::xxsocket client;  
   client.pconnect("baidu.com", 80);  
  
-yasio history:  
+The yasio history:  
 v0.1: only two file xxsocket.h, xxsocket.cpp for compatible with win32 & linux. libname: xxsocket  
   
 v1.x: Make it can be used at mobile platforms: android, ios. libname: xxsocket  

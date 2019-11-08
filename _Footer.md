@@ -113,9 +113,21 @@ public:
 class ftp_server
 {
 public:
-  void start(u_short port = 21)
+  void run(u_short port = 21)
   {
     io_hostent hosts[] = {{"0.0.0.0", 21}, {"0.0.0.0", 20525}};
+
+    service.set_option(YOPT_NO_NEW_THREAD, 1);
+    service.set_option(YOPT_DEFER_EVENT, 0);
+    service.set_option(YOPT_DEFER_HANDLER, 0);
+
+    service.schedule(std::chrono::seconds(1), [=](bool) {
+      service.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 0, 16384, -1, 0, 0);
+      service.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 1, 16384, -1, 0, 0);
+      service.open(0, YCM_TCP_SERVER);
+      service.open(1, YCM_TCP_SERVER);
+    });
+
     service.start_service(hosts, _ARRAYSIZE(hosts), [=](event_ptr&& ev) {
       auto thandle = ev->transport();
       switch (ev->kind())
@@ -137,7 +149,9 @@ public:
             if (ev->cindex() == 0)
             {
               control_handle = thandle;
-              stock_reply(220, "Welcome to FTP of x-studio Pro.");
+              stock_reply(220, "FileZilla Server 0.9.60 beta", false);
+              stock_reply(220, "written by Tim Kosse (tim.kosse@filezilla-project.org)", false);
+              stock_reply(220, "Please visit https://filezilla-project.org/");
             }
             else
             {
@@ -148,13 +162,6 @@ public:
           break;
       }
     });
-
-    service.set_option(YOPT_DEFER_EVENT, 1);
-    service.set_option(YOPT_DEFER_HANDLER, 1);
-    service.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 0, 16384, -1, 0, 0);
-    service.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 1, 16384, -1, 0, 0);
-    service.open(0, YCM_TCP_SERVER);
-    service.open(1, YCM_TCP_SERVER);
   }
 
   void process_transmit()
@@ -221,37 +228,38 @@ public:
   {
     std::stringstream ss(mesg);
 
-    std::string command, path;
-    ss >> command;
+    std::string cmd, arg;
+    ss >> cmd;
 
-    printf("command=%s\n", command.c_str());
+    printf("cmd=%s\n", cmd.c_str());
 
-    if (command == "USER")
+    if (cmd == "USER")
     {
-      std::string username;
-      ss >> username;
-      stock_reply(230, "Login successful."); // session.set_username(username);
+      ss >> arg;
+      stock_reply(331, yasio::strfmt(127, "Password required for %s", arg.c_str()));
     }
-    else if (command == "SYST")
+    else if (cmd == "PASS")
+    {
+      stock_reply(230, "Logged on");
+    }
+    else if (cmd == "SYST")
     {
       stock_reply(215, "WINDOWS");
     }
-    else if (command == "PWD")
+    else if (cmd == "PWD")
     {
-      char workdir[MAX_PATH];
-      GetCurrentDirectoryA(MAX_PATH, workdir);
-      stock_reply(257, workdir);
+      stock_reply(257, "\"/\"");
     }
-    else if (command == "TYPE")
+    else if (cmd == "TYPE")
     {
       // ftp_transfer_type type = read_transfer_type(stream);
-      stock_reply(200, "Switching to Binary mode.");
+      stock_reply(200, "Switching to Binary mode");
     }
-    else if (command == "SIZE")
+    else if (cmd == "SIZE")
     {
-      ss >> path;
+      ss >> arg;
       ss.str("");
-      auto size = fsutil::get_file_size(path);
+      auto size = fsutil::get_file_size(arg);
       if (size > 0)
       {
         ss << size;
@@ -259,26 +267,26 @@ public:
       }
       else
       {
-        stock_reply(550, fsutil::is_dir_exists(path) ? "not a plain file."
-                                                     : "No such file or directory.");
+        stock_reply(550, fsutil::is_dir_exists(arg) ? "not a plain file"
+                                                    : "No such file or directory");
       }
     }
-    else if (command == "CWD")
+    else if (cmd == "CWD")
     {
-      ss >> path;
-      if (fsutil::is_dir_exists(path))
+      ss >> arg;
+      if (fsutil::is_dir_exists(arg))
       {
-        SetCurrentDirectoryA(path.c_str());
+        // SetCurrentDirectoryA(path.c_str());
         stock_reply(250, "OK");
       }
       else
       {
         ss.str("");
-        ss << "CWD failed. \"" << path << "\": directory not found.";
+        ss << "CWD failed. \"" << arg << "\": directory not found.";
         stock_reply(550, ss.str());
       }
     }
-    else if (command == "PASV")
+    else if (cmd == "PASV")
     {
       static unsigned short port = 20525;
       std::string msg            = "Entering passive mode ";
@@ -292,50 +300,72 @@ public:
 
       stock_reply(227, msg);
     }
-    else if (command == "LIST")
+    else if (cmd == "LIST")
     {
-      stock_reply(150, "Sending directory listing.");
+      stock_reply(150, "Sending directory listing");
       status = 1;
       process_transmit();
     }
-    else if (command == "RETR")
+    else if (cmd == "RETR")
     {
-      ss >> path;
-      if (fsutil::is_file_exists(path))
+      ss >> arg;
+      if (fsutil::is_file_exists(arg))
       {
-        stock_reply(150, "Opening BINARY mode for file transfer.");
+        stock_reply(150, "Opening BINARY mode for file transfer");
         status = 2;
         process_transmit();
       }
       else
       {
-        stock_reply(550, "No such file or directory.");
+        stock_reply(550, "No such file or directory");
       }
     }
-    else if (command == "QUIT")
+    else if (cmd == "QUIT")
     {
       stock_reply(221, "Bye.");
     }
+    else if (cmd == "AUTH")
+    {
+      ss >> arg;
+
+      stock_reply(502, yasio::strfmt(127, "Explicit %s authentication not allowed", arg.c_str()));
+    }
+    else if (cmd == "OPTS")
+    {
+      stock_reply(211, "UTF8");
+    }
+    else if (cmd == "FEAT")
+    {
+      stock_reply(211, "Features:", false);
+      stock_reply(-1, "UTF8", false);
+      stock_reply(211, "End");
+    }
     else
     {
-      stock_reply(500, "Syntax Error.");
+      stock_reply(500, "Syntax Error");
     }
-    /* else if (command == "PASS")
-    {
-    } */
   }
 
-  void stock_reply(unsigned int code, std::string_view message)
+  void stock_reply(int code, std::string_view message, bool finished = true)
   {
     printf("reply code:%u, msg: %s\n", code, message.data());
-    auto msg = yasio::strfmt(127, "%u %s\r\n", code, !message.empty() ? message.data() : "");
+    std::string msg;
+    if (code > 0)
+    {
+      msg = yasio::strfmt(127, (finished ? "%d %s\r\n" : "%u-%s\r\n"), code,
+                          !message.empty() ? message.data() : "");
+    }
+    else
+    {
+      msg = yasio::strfmt(127, " %s\r\n", !message.empty() ? message.data() : "");
+    }
 
     if (code == 226)
       this->status = 0;
 
     service.write(this->control_handle, std::vector<char>(msg.c_str(), msg.c_str() + msg.size()),
                   [=]() {
-                    if (code == 226)
+                    if (code == 226 && this->transmit_handle != nullptr)
                     {
                       service.close(this->transmit_handle);
                       this->transmit_handle = nullptr;
@@ -344,7 +374,6 @@ public:
   }
 
   void handle_close(transport_handle_t thandle) { clients.erase(thandle); }
-  void dispatch() { service.dispatch_events(); }
 
 private:
   std::map<transport_handle_t, int> clients;
@@ -360,14 +389,8 @@ int main(int argc, char** argv)
 {
   ftp_server server;
 
-  server.start();
+  server.run();
 
-  while (true)
-  {
-    server.dispatch();
-    Sleep(50);
-  }
   return 0;
 }
-
 ```

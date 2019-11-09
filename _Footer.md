@@ -2,7 +2,12 @@
 ```cpp
 /// very simple ftp server by yasio, only support file retrive command
 #include "yasio/yasio.hpp"
-#include <fstream>
+#include "yasio/obstream.hpp"
+
+#include <unordered_set>
+#include <unordered_map>
+
+using namespace yasio;
 using namespace yasio::inet;
 
 namespace fsutil
@@ -33,24 +38,7 @@ long long get_file_size(std::string_view path)
 }
 } // namespace fsutil
 
-struct ftp_result
-{
-  ftp_result() {}
-  ftp_result(unsigned code_, const std::string& message_) : code(code_), message(message_) {}
-  void set(unsigned code, std::string message)
-  {
-    this->code    = code;
-    this->message = std::move(message);
-  }
-  unsigned code;
-  std::string message;
-};
-
-static void append_string(std::vector<char>& pdu, std::string_view strContent)
-{
-  pdu.insert(pdu.end(), strContent.begin(), strContent.end());
-}
-
+class ftp_server;
 class transmit_session : public std::enable_shared_from_this<transmit_session>
 {
 public:
@@ -110,60 +98,393 @@ public:
   char buffer_[2 * 1024 * 1024];
 };
 
+namespace xsftpd
+{
+class ftp_handlers;
+};
+typedef uint32_t ftp_cmd_id_t;
+class ftp_session : public std::enable_shared_from_this<ftp_session>
+{
+  typedef uint32_t cmd_id_t;
+  friend class ftp_server;
+  friend class xsftpd::ftp_handlers;
+  enum class transfer_status
+  {
+    NONE = 0,
+    LIST = 1,
+    FILE,
+  };
+
+public:
+  ftp_session(io_service& service, transport_handle_t ctl)
+      : service_(service), thandle_ctl_(ctl), thandle_transfer_(nullptr),
+        status_(transfer_status::NONE)
+  {
+    session_id_ = reinterpret_cast<int>(thandle_ctl_->ud_);
+  }
+
+  // say hello to client, we can start ftp service
+  void say_hello()
+  {
+    using namespace std; // for string literal operator 'sv'
+    stock_reply("220"sv, u8"x-studio Pro embedded FTP Server © 2020."sv, false);
+    stock_reply("220"sv, "Please visit https://x-studio.net/"sv);
+  }
+
+  void handle_packet(std::vector<char>& packet)
+  {
+    std::stringstream ss;
+    ss.write(packet.data(), packet.size());
+
+    std::string cmd, param;
+    ss >> cmd;
+    ss >> param;
+    cmd.resize(sizeof(ftp_cmd_id_t));
+    auto handler_id = *reinterpret_cast<const uint32_t*>(cmd.c_str());
+    auto it         = handlers_.find(handler_id);
+    if (it != handlers_.end())
+      it->second(*this, param);
+    else
+    {
+      using namespace std; // for string literal operator 'sv'
+      stock_reply("500"sv, "Syntax Error."sv);
+    }
+  }
+
+  void stock_reply(std::string_view code, std::string_view resp_data, bool finished = true)
+  {
+    printf("reply code:%s, msg: %s\n", code.data(), resp_data.data());
+
+    obstream obs;
+    
+    using namespace std; // for string literal operator 'sv'
+    if (!code.empty())
+    {
+    
+      obs.write_bytes(code);
+      obs.write_bytes(finished ? " "sv : "-"sv);
+      obs.write_bytes(resp_data);
+      obs.write_bytes("\r\n"sv);
+    }
+    else
+    {
+      obs.write_bytes(resp_data);
+      obs.write_bytes("\r\n"sv);
+    }
+
+    if (code == "226")
+      this->status_ = transfer_status::NONE;
+
+    service_.write(this->thandle_ctl_, std::move(obs.mutable_buffer()), [=]() {
+      if (code == "226" && this->thandle_transfer_ != nullptr)
+      {
+        service_.close(this->thandle_transfer_);
+        this->thandle_transfer_ = nullptr;
+      }
+    });
+  }
+
+  void open_transimt_session(transport_handle_t thandle) {}
+
+private:
+  io_service& service_;
+  transport_handle_t thandle_ctl_;
+  transport_handle_t thandle_transfer_;
+  transfer_status status_;
+
+  int session_id_;
+
+  static std::unordered_map<ftp_cmd_id_t, std::function<void(ftp_session&, const std::string&)>>
+      handlers_;
+};
+typedef std::shared_ptr<ftp_session> ftp_session_ptr;
+std::unordered_map<ftp_cmd_id_t, std::function<void(ftp_session&, const std::string&)>>
+    ftp_session::handlers_;
+
+namespace xsftpd
+{
+using namespace std;
+class ftp_handlers
+{
+  static std::string endpoint_to_string(ip::endpoint& ep, unsigned short port)
+  {
+    std::stringstream ss;
+    ss << "(" << (int)ep.in4_.sin_addr.s_net << "," << (int)ep.in4_.sin_addr.s_host << ","
+       << (int)ep.in4_.sin_addr.s_lh << "," << (int)ep.in4_.sin_addr.s_impno << ","
+       << ((port >> 8) & 0xff) << "," << (port & 0xff) << ")";
+
+    return ss.str();
+  }
+  /// ---------- All supported commands handlers ------------
+  static void process_USER(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("331"sv, yasio::strfmt(127, "Password required for %s.", param.c_str()));
+  }
+  static void process_PASS(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("230"sv, "Login succeed."sv);
+  }
+  static void process_SYST(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("215"sv, "WINDOWS"sv);
+  }
+  static void process_PWD(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("215"sv, "\"/\""sv);
+  }
+  static void process_TYPE(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("200"sv, "Switching to binary mode."sv);
+  }
+  static void process_SIZE(ftp_session& session, const std::string& param)
+  {
+    auto size = fsutil::get_file_size(param);
+    if (size > 0)
+    {
+      session.stock_reply("213"sv, std::to_string(size));
+    }
+    else
+    {
+      session.stock_reply("550"sv, fsutil::is_dir_exists(param) ? "not a plain file."sv
+                                                                : "No such file or directory."sv);
+    }
+  }
+  static void process_CWD(ftp_session& session, const std::string& param)
+  {
+    if (fsutil::is_dir_exists(param))
+    {
+      // TODO:
+      session.stock_reply("250"sv, "OK."sv);
+    }
+    else
+    {
+      session.stock_reply(
+          "550"sv, yasio::strfmt(127, "CWD failed, \"%s\": directory not found.", param.c_str()));
+    }
+  }
+  static void process_PASV(ftp_session& session, const std::string& param)
+  {
+    static unsigned short port = 20525;
+    ++port;
+    std::string msg = "Entering passive mode ";
+    msg += endpoint_to_string(session.thandle_ctl_->local_endpoint(), port);
+    session.stock_reply("227", msg);
+
+    int cindex   = session.session_id_;
+    auto channel = session.service_.cindex_to_handle(cindex);
+    if (channel != nullptr)
+    {
+      if (!session.service_.is_open(cindex))
+      {
+        session.service_.set_option(YOPT_CHANNEL_REMOTE_PORT, cindex, port);
+        session.service_.open(cindex, YCM_TCP_SERVER);
+      }
+      session.stock_reply("227", msg);
+    }
+    else
+    { // not channle to transfer data
+
+    }
+  }
+  static void process_LIST(ftp_session& session, const std::string& param)
+  {
+    // session.stock_reply("150"sv, "Sending directory listing."sv);
+    session.status_ = ftp_session::transfer_status::LIST;
+    // process_transmit();
+  }
+  static void process_RETR(ftp_session& session, const std::string& param)
+  {
+    if (fsutil::is_file_exists(param))
+    {
+      // session.stock_reply("150"sv, "Opening BINARY mode for file transfer."sv);
+      session.status_ = ftp_session::transfer_status::FILE;
+      // process_transmit();
+    }
+    else
+    {
+      session.stock_reply("550"sv, "No such file or directory."sv);
+    }
+  }
+  static void process_QUIT(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("221"sv, "Bye."sv);
+  }
+  static void process_AUTH(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("502"sv, yasio::strfmt(127, "Explicit %s authentication not allowed.", param.c_str()));
+  }
+  static void process_OPTS(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("211"sv, "Always in UTF8 mode."sv);
+  }
+  static void process_FEAT(ftp_session& session, const std::string& param)
+  {
+    session.stock_reply("211"sv, "Features:"sv, false);
+    session.stock_reply(""sv, "UTF8"sv, false);
+    session.stock_reply("211"sv, "End"sv);
+  }
+
+public:
+  // register all supported commands handlers
+  static void init_handlers_once()
+  {
+#define FTP_REGISTER(cmd) register_handler(#cmd, process_##cmd);
+    if (ftp_session::handlers_.empty())
+    {
+      FTP_REGISTER(USER);
+      FTP_REGISTER(PASS);
+      FTP_REGISTER(SYST);
+      FTP_REGISTER(PWD);
+      FTP_REGISTER(TYPE);
+      FTP_REGISTER(SIZE);
+      FTP_REGISTER(CWD);
+      FTP_REGISTER(PASV);
+      FTP_REGISTER(LIST);
+      FTP_REGISTER(RETR);
+      FTP_REGISTER(QUIT);
+      FTP_REGISTER(AUTH);
+      FTP_REGISTER(OPTS);
+      FTP_REGISTER(FEAT);
+    }
+  }
+
+  static void register_handler(std::string cmd,
+                               std::function<void(ftp_session&, const std::string&)> handler)
+  {
+    cmd.resize(sizeof(ftp_cmd_id_t));
+    ftp_session::handlers_.emplace(*reinterpret_cast<const uint32_t*>(cmd.c_str()),
+                                   std::move(handler));
+  }
+};
+}; // namespace xsftpd
+
 class ftp_server
 {
 public:
+  ftp_server() { xsftpd::ftp_handlers::init_handlers_once(); }
   void run(u_short port = 21)
   {
-    io_hostent hosts[] = {{"0.0.0.0", 21}, {"0.0.0.0", 20525}};
+    // max support 10 clients
+    std::vector<io_hostent> hosts{{"0.0.0.0", 21}};
 
-    service.set_option(YOPT_NO_NEW_THREAD, 1);
-    service.set_option(YOPT_DEFER_EVENT, 0);
-    service.set_option(YOPT_DEFER_HANDLER, 0);
+    for (auto i = 1; i <= 10; ++i)
+    {
+      hosts.push_back({"0.0.0.0", 0});
+      this->avails_.push_back(i);
+    }
 
-    service.schedule(std::chrono::seconds(1), [=](bool) {
-      service.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 0, 16384, -1, 0, 0);
-      service.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 1, 16384, -1, 0, 0);
-      service.open(0, YCM_TCP_SERVER);
-      service.open(1, YCM_TCP_SERVER);
+    service_.set_option(YOPT_NO_NEW_THREAD, 1);
+    service_.set_option(YOPT_DEFER_EVENT, 0);
+    service_.set_option(YOPT_DEFER_HANDLER, 0);
+
+    service_.schedule(std::chrono::seconds(1), [=](bool) {
+      service_.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 0, 16384, -1, 0, 0);
+      service_.set_option(YOPT_CHANNEL_LFBFD_PARAMS, 1, 16384, -1, 0, 0);
+      service_.open(0, YCM_TCP_SERVER);
     });
 
-    service.start_service(hosts, _ARRAYSIZE(hosts), [=](event_ptr&& ev) {
+    service_.start_service(&hosts.front(), hosts.size(), [=](event_ptr&& ev) {
       auto thandle = ev->transport();
       switch (ev->kind())
       {
         case YEK_PACKET:
           if (ev->cindex() == 0)
           {
-            handle_packet(thandle, std::move(ev->packet()));
+            dispatch_packet(thandle, std::move(ev->packet()));
           }
           else
           {
-            printf("request transfer data");
+            ; // ignore
           }
           break;
         case YEK_CONNECT_RESPONSE:
           if (ev->status() == 0)
           {
-            clients.emplace(thandle, 0);
             if (ev->cindex() == 0)
             {
-              control_handle = thandle;
-              stock_reply(220, "FileZilla Server 0.9.60 beta", false);
-              stock_reply(220, "written by Tim Kosse (tim.kosse@filezilla-project.org)", false);
-              stock_reply(220, "Please visit https://filezilla-project.org/");
+              on_open_session(thandle);
             }
             else
             {
-              this->transmit_handle = thandle;
-              process_transmit();
+              on_open_transmit_session(ev->cindex(), thandle);
             }
+          }
+          break;
+        case YEK_CONNECTION_LOST:
+          if (ev->cindex() == 0)
+          {
+            on_close_session(thandle);
           }
           break;
       }
     });
   }
 
+  void on_open_session(transport_handle_t thandle)
+  {
+    if (!this->avails_.empty())
+    {
+      auto cindex      = this->avails_.back();
+      thandle->ud_ = reinterpret_cast<void*>(cindex);
+      auto result =
+          this->sessions_.emplace(cindex, std::make_shared<ftp_session>(service_, thandle));
+      if (result.second)
+      {
+        this->avails_.pop_back();
+        result.first->second->say_hello();
+      }
+      else
+      {
+        assert(false);
+        service_.close(thandle);
+      }
+    }
+    else
+    { // close directly
+      service_.close(thandle);
+    }
+  }
+
+  void on_close_session(transport_handle_t thandle)
+  {
+    auto it = this->sessions_.find(reinterpret_cast<int>(thandle->ud_));
+    if (it != this->sessions_.end())
+    {
+      printf("the ftp session:%p is ended, cindex=%d\n", thandle, it->first);
+      this->avails_.push_back(it->first);
+      this->sessions_.erase(it);
+    }
+  }
+
+  void on_open_transmit_session(int cindex, transport_handle_t thandle)
+  {
+    auto it = this->sessions_.find(cindex);
+    if (it != this->sessions_.end())
+    {
+      it->second->open_transimt_session(thandle);
+    }
+    else
+    {
+      printf("Error: no ftp session for file transfer channel: %d", cindex);
+      service_.close(thandle);
+    }
+  }
+
+  void dispatch_packet(transport_handle_t thandle, std::vector<char>&& packet)
+  {
+    auto it = this->sessions_.find(reinterpret_cast<int>(thandle->ud_));
+    if (it != this->sessions_.end())
+    {
+      it->second->handle_packet(packet);
+    }
+    else
+    {
+      printf("Error: cann't dispatch for a unregistered session: %p, will close it.", thandle);
+      service_.close(thandle);
+    }
+  }
+
+#if 0
   void process_transmit()
   {
     if (this->transmit_handle != nullptr)
@@ -172,11 +493,13 @@ public:
       {
         printf("FTP-DATA\n");
         std::vector<char> pdu;
-        append_string(pdu,
-                      R"(
+
+        yasio::obstream obs;
+        obs.write_bytes(R"(
 -rw-rw-r--    1 500      450          1568937340 Jun 29 2020 shwj.mkv
 )");
-        service.write(this->transmit_handle, pdu, [=](void) { stock_reply(226, "Done."); });
+        service.write(this->transmit_handle, std::move(obs.mutable_buffer()),
+                      [=](void) { stock_reply(226, "Done."); });
       }
       else if (this->status == 2)
       {
@@ -201,18 +524,6 @@ public:
     }
   }
 
-  void handle_packet(transport_handle_t thandle, std::vector<char>&& packet)
-  {
-    auto it = clients.find(thandle);
-    if (it != clients.end())
-    {
-      std::string msg(packet.data(), packet.size());
-      std::istringstream is(msg);
-      std::string s;
-      getline(is, s);
-      process_line(thandle, s);
-    }
-  }
   inline static std::string& replace(std::string& string, const std::string& replaced_key,
                                      const std::string& replacing_key)
   {
@@ -231,16 +542,16 @@ public:
     std::string cmd, arg;
     ss >> cmd;
 
-    printf("cmd=%s\n", cmd.c_str());
+    printf("Receive cmd: %s\n", mesg.c_str());
 
     if (cmd == "USER")
     {
       ss >> arg;
-      stock_reply(331, yasio::strfmt(127, "Password required for %s", arg.c_str()));
+      stock_reply(331, yasio::strfmt(127, "Password required for %s.", arg.c_str()));
     }
     else if (cmd == "PASS")
     {
-      stock_reply(230, "Logged on");
+      stock_reply(230, "Login succeed.");
     }
     else if (cmd == "SYST")
     {
@@ -252,8 +563,7 @@ public:
     }
     else if (cmd == "TYPE")
     {
-      // ftp_transfer_type type = read_transfer_type(stream);
-      stock_reply(200, "Switching to Binary mode");
+      stock_reply(200, "Switching to binary mode.");
     }
     else if (cmd == "SIZE")
     {
@@ -267,8 +577,8 @@ public:
       }
       else
       {
-        stock_reply(550, fsutil::is_dir_exists(arg) ? "not a plain file"
-                                                    : "No such file or directory");
+        stock_reply(550, fsutil::is_dir_exists(arg) ? "not a plain file."
+                                                    : "No such file or directory.");
       }
     }
     else if (cmd == "CWD")
@@ -277,7 +587,7 @@ public:
       if (fsutil::is_dir_exists(arg))
       {
         // SetCurrentDirectoryA(path.c_str());
-        stock_reply(250, "OK");
+        stock_reply(250, "OK.");
       }
       else
       {
@@ -302,7 +612,7 @@ public:
     }
     else if (cmd == "LIST")
     {
-      stock_reply(150, "Sending directory listing");
+      stock_reply(150, "Sending directory listing.");
       status = 1;
       process_transmit();
     }
@@ -311,13 +621,13 @@ public:
       ss >> arg;
       if (fsutil::is_file_exists(arg))
       {
-        stock_reply(150, "Opening BINARY mode for file transfer");
+        stock_reply(150, "Opening BINARY mode for file transfer.");
         status = 2;
         process_transmit();
       }
       else
       {
-        stock_reply(550, "No such file or directory");
+        stock_reply(550, "No such file or directory.");
       }
     }
     else if (cmd == "QUIT")
@@ -328,11 +638,11 @@ public:
     {
       ss >> arg;
 
-      stock_reply(502, yasio::strfmt(127, "Explicit %s authentication not allowed", arg.c_str()));
+      stock_reply(502, yasio::strfmt(127, "Explicit %s authentication not allowed.", arg.c_str()));
     }
     else if (cmd == "OPTS")
     {
-      stock_reply(211, "UTF8");
+      stock_reply(211, "Always in UTF8 mode.");
     }
     else if (cmd == "FEAT")
     {
@@ -342,7 +652,7 @@ public:
     }
     else
     {
-      stock_reply(500, "Syntax Error");
+      stock_reply(500, "Syntax Error.");
     }
   }
 
@@ -372,17 +682,14 @@ public:
                     }
                   });
   }
-
-  void handle_close(transport_handle_t thandle) { clients.erase(thandle); }
+#endif
 
 private:
-  std::map<transport_handle_t, int> clients;
-  io_service service;
-  transport_handle_t control_handle  = nullptr;
-  transport_handle_t transmit_handle = nullptr;
-  std::shared_ptr<deadline_timer> timer;
+  io_service service_;
 
-  int status = 0;
+  // the avaiable session_id, session id is channle index
+  std::vector<int> avails_;
+  std::unordered_map<int, ftp_session_ptr> sessions_;
 };
 
 int main(int argc, char** argv)

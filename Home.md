@@ -12,4 +12,4 @@ v1.x: Make it can be used at mobile platforms: android, ios. libname: xxsocket
   
 v2.x: Async tcp support, wp8 compatible. libname: mini-asio  
   
-v3.x: io_service model, multi channels support, server support, udp support, ipv6 only support, kcp intrgrated, lock-free & wait-free SPSC queue, custom dns resolver support. libname: yasio
+v3.x: io_service model, multi channels support, server support, udp support, ipv6 only support, kcp intrgrated, lock-free & wait-free SPSC queue, custom dns resolver support, multicast support. libname: yasio

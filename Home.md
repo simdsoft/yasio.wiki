@@ -15,6 +15,92 @@ v2.x: Async tcp support, wp8 compatible. libname: mini-asio
   
 v3.x: io_service model, multi channels support, server support, udp support, ipv6 only support, kcp intrgrated, lock-free & wait-free SPSC queue, custom dns resolver support, multicast support. libname: yasio
 
+## Usage
+### C++
+```cpp
+#include "yasio/yasio.hpp"
+using namespace yasio;
+using namespace yasio::inet;
+
+int main()
+{
+  io_service service({"www.ip138.com", 80});
+  service.set_option(YOPT_S_DEFERRED_EVENT, 0);
+  service.start_service([&](event_ptr&& ev) {
+    switch (ev->kind())
+    {
+      case YEK_PACKET: {
+        auto packet = std::move(ev->packet());
+        fwrite(packet.data(), packet.size(), 1, stdout);
+        fflush(stdout);
+        break;
+      }
+      case YEK_CONNECT_RESPONSE:
+        if (ev->status() == 0)
+        {
+          auto transport = ev->transport();
+          if (ev->cindex() == 0)
+          {
+            obstream obs;
+            obs.write_bytes("GET /index.htm HTTP/1.1\r\n");
+
+            obs.write_bytes("Host: www.ip138.com\r\n");
+
+            obs.write_bytes("User-Agent: Mozilla/5.0 (Windows NT 10.0; "
+                            "WOW64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/79.0.3945.117 Safari/537.36\r\n");
+            obs.write_bytes("Accept: */*;q=0.8\r\n");
+            obs.write_bytes("Connection: Close\r\n\r\n");
+
+            service.write(transport, std::move(obs.buffer()));
+          }
+        }
+        break;
+      case YEK_CONNECTION_LOST:
+        printf("The connection is lost.\n");
+        break;
+    }
+  });
+  // open channel 0 as tcp client
+  service.open(0, YCM_TCP_CLIENT);
+  getchar();
+}
+```
+
+### Lua
+```lua
+  local service = yasio.io_service.new({"www.ip138.com", 80})
+  service.set_option(YOPT_S_DEFERRED_EVENT, 0)
+  local respdata = ''
+  service.start_service(function(ev)
+    local evk = ev.kind()
+    if (evk == yasio.YEK_PACKET) then
+        respdata = respdata .. ev:packet():to_string()
+    elseif evk == yasio.YEK_CONNECT_RESPONSE then
+        if (ev:status() == 0) then
+          auto transport = ev:transport();
+            local obs = yasio.obstream.new()
+            obs.write_bytes("GET /index.htm HTTP/1.1\r\n");
+
+            obs.write_bytes("Host: www.ip138.com\r\n");
+
+            obs.write_bytes("User-Agent: Mozilla/5.0 (Windows NT 10.0; "
+                            "WOW64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/79.0.3945.117 Safari/537.36\r\n");
+            obs.write_bytes("Accept: */*;q=0.8\r\n");
+            obs.write_bytes("Connection: Close\r\n\r\n");
+
+            service.write(transport, obs);
+        end
+     elseif evk == yasio.YEK_CONNECTION_LOST then
+        print("The connection is lost.\n");
+     end
+  end);
+  // open channel 0 as tcp client
+  service.open(0, YCM_TCP_CLIENT);
+  _G.yservice = service // Store service to global table as a singleton instance
+```
+
 ### build
 ```sh
 git clone https://github.com/simdsoft/yasio

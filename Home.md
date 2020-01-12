@@ -22,5 +22,7 @@ cd yasio
 git submodule update --init --recursive
 cd build
 cmake ..
+# use cmake to build examples & tests, or open yasio.sln with visual studio(2013~2019 supported)
+# at win32 platform
 cmake --build . --config Debug
 ```

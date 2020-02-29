@@ -1,2 +1,2 @@
 A simple ftp server based on yasio, only support file list & download.
-https://github.com/simdsoft/ftp_server
+https://github.com/yasio/ftp_server

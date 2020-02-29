@@ -1,7 +1,7 @@
 ## Intergation guides:  
 ### cpp intergation: 
 Compile yasio\xxsocket.cpp yasio\yasio.cpp with your project  
-please see: [tcptest](https://github.com/simdsoft/yasio/blob/master/tests/tcp/main.cpp)  
+please see: [tcptest](https://github.com/yasio/yasio/blob/master/tests/tcp/main.cpp)  
   
     
 ### Lua intergation: 
@@ -52,7 +52,7 @@ $(call import-module, external/yasio/jni/cocos-jsb)
 
 
 #### JS demo:
-see: [example.js](https://github.com/simdsoft/yasio/blob/master/examples/js/example.js)  
+see: [example.js](https://github.com/yasio/yasio/blob/master/examples/js/example.js)  
   
   
 ## Quick test at linux platform with gcc compiler:  
@@ -63,4 +63,4 @@ see: [example.js](https://github.com/simdsoft/yasio/blob/master/examples/js/exam
 2. For Microsoft Visual Studio 2019 MSVC C++17, you must set compile option: ```C/C++ --> Language --> Conformance mode``` to **No**, otherwise, you will got compiling error: ```sol.hpp(8060): error C3779: 'sol::stack::get': a function that returns 'decltype(auto)' cannot be used before it is defined```
   
 ## Unity3D integration guide
-Tencent xLua integration, see: [https://github.com/simdsoft/xLua](https://github.com/simdsoft/xLua)
+Tencent xLua integration, see: [https://github.com/c4games/xLua](https://github.com/c4games/xLua)

@@ -1,5 +1,5 @@
 ## docs
-See: https://github.com/yasio/yasio/tree/master/docs  
+See: https://docs.yasio.org/
 
 ## history
 The early purpose of this lib:  

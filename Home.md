@@ -17,6 +17,6 @@ v3.x: io_service model, multi channels support, server support, udp support, ipv
 
 ## write perform latency
 yasio: ```60~100(us)/0.06~0.1(ms)```  
-cocos2d-x WebSocket Implementation: > 21ms  
+cocos2d-x WebSocket Implementation: ```> 21ms``` 
   
-So yasio is faster than cocos2d-x WebSocket Implementation 210x  
+So yasio is faster than cocos2d-x WebSocket Implementation **210x**  

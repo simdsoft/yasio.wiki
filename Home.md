@@ -16,3 +16,6 @@ v2.x: Async tcp support, wp8 compatible. libname: mini-asio
 v3.x: io_service model, multi channels support, server support, udp support, ipv6 only support, kcp intrgrated, lock-free & wait-free SPSC queue, custom dns resolver support, multicast support. libname: yasio
 
 write perform latency: ```60~100(us)/0.06~0.1(ms)```
+cocos2d-x WebSocket impl latency: > 21ms
+
+So yasio is faster than cocos2d-x WebSocket Implementation 210x

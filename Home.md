@@ -20,3 +20,7 @@ yasio: ```60~100(us)/0.06~0.1(ms)```
 cocos2d-x WebSocket Implementation: ```> 0.2~6ms``` 
   
 So yasio is faster than cocos2d-x WebSocket Implementation **210x**  
+
+## mirrors:
+* http://gitea.yasio.org:3000/mirrors/yasio
+* https://gitee.com/mirrors/yasio

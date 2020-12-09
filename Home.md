@@ -19,7 +19,7 @@ v3.x: io_service model, multi channels support, server support, udp support, ipv
 yasio: ```60~100(us)/0.06~0.1(ms)```  
 cocos2d-x WebSocket Implementation: ```> 0.2~6ms``` 
   
-So yasio is faster than cocos2d-x WebSocket Implementation **210x**  
+So yasio is faster than cocos2d-x WebSocket Implementation **30x**  
 
 ## mirrors:
 * http://gitea.yasio.org:3000/mirrors/yasio

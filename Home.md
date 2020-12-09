@@ -1,9 +1,9 @@
 ## docs
 See: https://docs.yasio.org/
 
-## Unreal Engine integartion showcase:
-UnLua: [patch diff](https://github.com/yasio/UnLua/compare/v1.1.0-b336eae...master)
-sluaunreal: [patch diff](https://github.com/yasio/sluaunreal/compare/for_4.25-38ec255...for_4.25)
+## Unreal Engine integartion:
+- UnLua: [patch diff](https://github.com/yasio/UnLua/compare/v1.1.0-b336eae...master)
+- sluaunreal: [patch diff](https://github.com/yasio/sluaunreal/compare/for_4.25-38ec255...for_4.25)
 
 ## history
 The early purpose of this lib:  

@@ -26,4 +26,5 @@ So yasio is faster than cocos2d-x WebSocket Implementation **210x**
 * https://gitee.com/mirrors/yasio
 
 ## per transport size:
-- Unreal Engine win64: yasio_ue4: [yasio][1607416983628][global] the yasio-3.34.0 is initialized, the size of per transport is 65944 when object_pool enabled.
+- [yasio][1607503563052][global] the yasio-3.34.0 is initialized, the size of per transport is 65952 when object_pool enabled.
+- [yasio][1607416983628][global] the yasio-3.34.0 is initialized, the size of per transport is 65944 when object_pool enabled.
